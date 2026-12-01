@@ -92,7 +92,7 @@ jobs:
         run: apt-get update && apt-get install -y gettext-base
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Install Syft
         uses: anchore/sbom-action/download-syft@v0
