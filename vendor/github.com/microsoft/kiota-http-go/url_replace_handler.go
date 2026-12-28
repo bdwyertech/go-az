@@ -1,12 +1,14 @@
 package nethttplibrary
 
 import (
+	"errors"
+	"net/http"
+	"strings"
+
 	abstractions "github.com/microsoft/kiota-abstractions-go"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
-	"net/http"
-	"strings"
 )
 
 var urlReplaceOptionKey = abstractions.RequestOptionKey{Key: "UrlReplaceOptionKey"}
@@ -16,9 +18,22 @@ type UrlReplaceHandler struct {
 	options UrlReplaceOptions
 }
 
-// NewUrlReplaceHandler creates a configuration object for the CompressionHandler
+// NewUrlReplaceOptions creates a new UrlReplaceOptions with default options
+func NewUrlReplaceOptions() *UrlReplaceOptions {
+	return &UrlReplaceOptions{
+		Enabled:          true,
+		ReplacementPairs: nil,
+	}
+}
+
+// NewUrlReplaceHandler creates a new UrlReplaceHandler with the specified settings
 func NewUrlReplaceHandler(enabled bool, replacementPairs map[string]string) *UrlReplaceHandler {
 	return &UrlReplaceHandler{UrlReplaceOptions{Enabled: enabled, ReplacementPairs: replacementPairs}}
+}
+
+// NewUrlReplaceHandlerWithOptions creates a new UrlReplaceHandler with the given options
+func NewUrlReplaceHandlerWithOptions(options UrlReplaceOptions) *UrlReplaceHandler {
+	return &UrlReplaceHandler{options: options}
 }
 
 // UrlReplaceOptions is a configuration object for the UrlReplaceHandler middleware
@@ -34,11 +49,17 @@ func (u *UrlReplaceOptions) GetKey() abstractions.RequestOptionKey {
 
 // GetReplacementPairs reads ReplacementPairs settings from UrlReplaceOptions
 func (u *UrlReplaceOptions) GetReplacementPairs() map[string]string {
+	if u == nil {
+		return nil
+	}
 	return u.ReplacementPairs
 }
 
 // IsEnabled reads Enabled setting from UrlReplaceOptions
 func (u *UrlReplaceOptions) IsEnabled() bool {
+	if u == nil {
+		return false
+	}
 	return u.Enabled
 }
 
@@ -51,15 +72,22 @@ type urlReplaceOptionsInt interface {
 // Intercept is invoked by the middleware pipeline to either move the request/response
 // to the next middleware in the pipeline
 func (c *UrlReplaceHandler) Intercept(pipeline Pipeline, middlewareIndex int, req *http.Request) (*http.Response, error) {
+	if req == nil {
+		return nil, errors.New("req cannot be nil")
+	}
+	if req.URL == nil {
+		return nil, errors.New("req.URL cannot be nil")
+	}
+
 	reqOption, ok := req.Context().Value(urlReplaceOptionKey).(urlReplaceOptionsInt)
-	if !ok {
+	if !ok || isNilInterface(reqOption) {
 		reqOption = &c.options
 	}
 
 	obsOptions := GetObservabilityOptionsFromRequest(req)
 	ctx := req.Context()
 	var span trace.Span
-	if obsOptions != nil {
+	if obsOptions != nil && !isNilInterface(obsOptions) {
 		ctx, span = otel.GetTracerProvider().Tracer(obsOptions.GetTracerInstrumentationName()).Start(ctx, "UrlReplaceHandler_Intercept")
 		span.SetAttributes(attribute.Bool("com.microsoft.kiota.handler.url_replacer.enable", true))
 		defer span.End()
@@ -67,16 +95,28 @@ func (c *UrlReplaceHandler) Intercept(pipeline Pipeline, middlewareIndex int, re
 	}
 
 	if !reqOption.IsEnabled() || len(reqOption.GetReplacementPairs()) == 0 {
-		return pipeline.Next(req, middlewareIndex)
+		response, err := pipeline.Next(req, middlewareIndex)
+		if err != nil && span != nil {
+			span.RecordError(err)
+		}
+		return response, err
 	}
 
 	req.URL.Path = ReplacePathTokens(req.URL.Path, reqOption.GetReplacementPairs())
 
-	if span != nil {
-		span.SetAttributes(attribute.String("http.request_url", req.RequestURI))
+	if span != nil && obsOptions != nil && !isNilInterface(obsOptions) && obsOptions.GetIncludeEUIIAttributes() {
+		reqURI := req.RequestURI
+		if reqURI == "" && req.URL != nil {
+			reqURI = req.URL.String()
+		}
+		span.SetAttributes(attribute.String("http.request_url", reqURI))
 	}
 
-	return pipeline.Next(req, middlewareIndex)
+	response, err := pipeline.Next(req, middlewareIndex)
+	if err != nil && span != nil {
+		span.RecordError(err)
+	}
+	return response, err
 }
 
 // ReplacePathTokens invokes token replacement logic on the given url path

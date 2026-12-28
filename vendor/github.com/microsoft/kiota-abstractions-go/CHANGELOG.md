@@ -2,6 +2,114 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.12.4](https://github.com/microsoft/kiota-abstractions-go/compare/v1.12.3...v1.12.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* format time collections in path parameters as RFC 3339 ([5d6a43d](https://github.com/microsoft/kiota-abstractions-go/commit/5d6a43d26959e999534153927f732a1892b30bf9))
+* format time collections in path parameters as RFC 3339 ([c7e4bde](https://github.com/microsoft/kiota-abstractions-go/commit/c7e4bdedea84d8f4a38ec811543cc8fe63a903b9))
+* keep the path parameters of a reused request builder ([83a61b7](https://github.com/microsoft/kiota-abstractions-go/commit/83a61b7cb2e4317143a86134ed3baa267227270d))
+* keep the path parameters of a reused request builder ([a7ba5b1](https://github.com/microsoft/kiota-abstractions-go/commit/a7ba5b1be8c68256fbfa09f2a1688eaff345a749))
+* preserve fractional seconds in date-time query and path parameters ([911fd1c](https://github.com/microsoft/kiota-abstractions-go/commit/911fd1cda3a824ae1b631e250d577a5ccafb39e0))
+* preserve fractional seconds in date-time query and path parameters ([02c069b](https://github.com/microsoft/kiota-abstractions-go/commit/02c069bf2af90b65d5f62ca9da9cbf339062aa8d))
+* remove the extra newline after multipart string values ([68f1b03](https://github.com/microsoft/kiota-abstractions-go/commit/68f1b03be61789e70714d247fdd9cb48b689f856))
+* remove the extra newline after multipart string values ([d6d1f01](https://github.com/microsoft/kiota-abstractions-go/commit/d6d1f0135d26d0da1f549e40738500e451fa88c7))
+
+## [1.12.3](https://github.com/microsoft/kiota-abstractions-go/compare/v1.12.2...v1.12.3) (2026-11-26)
+
+
+### Bug Fixes
+
+* **serialization:** parse duration milliseconds without float rounding ([9ca0a05](https://github.com/microsoft/kiota-abstractions-go/commit/9ca0a05bc29f002266327d6f456700dfc60faea9))
+* **serialization:** parse duration milliseconds without float rounding ([7a71374](https://github.com/microsoft/kiota-abstractions-go/commit/7a7137456fbd5f3457e7552d0f5d777c7065ffdd))
+
+## [1.12.2](https://github.com/microsoft/kiota-abstractions-go/compare/v1.12.1...v1.12.2) (2026-11-16)
+
+
+### Bug Fixes
+
+* **abstractions, store:** ensure backing store enablement idempotency and support int scalar serialization ([d0569a4](https://github.com/microsoft/kiota-abstractions-go/commit/d0569a4cc7a28bbbbf06a0543f73f022d885440c))
+* **abstractions:** normalize direct numeric scalar parameters ([8a10b6c](https://github.com/microsoft/kiota-abstractions-go/commit/8a10b6cc93b9ef51a37a93d15e5d8b4c50d13952))
+* **abstractions:** prevent double-wrapping in EnableBackingStoreForParseNodeFactory ([5a5341e](https://github.com/microsoft/kiota-abstractions-go/commit/5a5341e5b13149c46177439d68d6b534c93c3585))
+* **abstractions:** prevent double-wrapping in EnableBackingStoreForSerializationWriterFactory ([d2d17b8](https://github.com/microsoft/kiota-abstractions-go/commit/d2d17b8fe6545a42c402342f88e256fbe6e14e64))
+* **abstractions:** support direct scalar fields in AddQueryParameters ([43b8b50](https://github.com/microsoft/kiota-abstractions-go/commit/43b8b508bf00fd97f6280952a357f8cca6c38b8c))
+* **abstractions:** support direct string, bool, and int32 query parameters ([bf5a589](https://github.com/microsoft/kiota-abstractions-go/commit/bf5a58902aedc1615b949a819c0e1c967e9a7375))
+* **abstractions:** support int and int pointer in RequestInformation.SetContentFromScalar ([b3ad9cc](https://github.com/microsoft/kiota-abstractions-go/commit/b3ad9cc308d727e4fff12ac89753e790225fc357))
+* **abstractions:** support int slices in RequestInformation.SetContentFromScalarCollection ([a729863](https://github.com/microsoft/kiota-abstractions-go/commit/a729863dc345ab20ef68dc5f599aa3d8fa1b3925))
+* **serialization:** account for milliseconds in duration.hasTimePart ([19791c9](https://github.com/microsoft/kiota-abstractions-go/commit/19791c9da46a5f3f9e718ee394ba3375850a1270))
+* **serialization:** anchor ISO duration regexes, support integer seconds, and format zero duration ([1193d38](https://github.com/microsoft/kiota-abstractions-go/commit/1193d38e62d0951c3debf6161c28c9d4de11a3f5))
+* **serialization:** emit fractional seconds when milliseconds are present in duration string ([199428b](https://github.com/microsoft/kiota-abstractions-go/commit/199428b46a6d7b3eca767ba6a3d0b03755701a9a))
+* **serialization:** handle integer seconds in ISO durations and reject component-free strings ([3d1c59e](https://github.com/microsoft/kiota-abstractions-go/commit/3d1c59e9c38da97b5ced693967060fa5236324f1))
+* **serialization:** preserve millisecond precision in ISODuration.ToDuration ([c2ef044](https://github.com/microsoft/kiota-abstractions-go/commit/c2ef044011cdccc5b0ef1c6b3855c88ad4e1e2b5))
+* **serialization:** prevent invalid week normalization and preserve millisecond precision in durations ([6102fb1](https://github.com/microsoft/kiota-abstractions-go/commit/6102fb171e9e0cb70f8109661b854bc1b7959c1c))
+* **serialization:** prevent invalid week normalization on durations with time components ([99c14f4](https://github.com/microsoft/kiota-abstractions-go/commit/99c14f40e5f7e93afe331d1de3e2bef598287728))
+* **store:** make NewBackingStoreParseNodeFactory idempotent ([9605a71](https://github.com/microsoft/kiota-abstractions-go/commit/9605a714c903bd4950e9f3bc26348e15d6102101))
+* **store:** make NewBackingStoreSerializationWriterProxyFactory idempotent ([6b03eee](https://github.com/microsoft/kiota-abstractions-go/commit/6b03eee7608efdbfaac952fcde7beeccf2e7cd20))
+
+## [1.12.1](https://github.com/microsoft/kiota-abstractions-go/compare/v1.12.0...v1.12.1) (2026-11-05)
+
+
+### Bug Fixes
+
+* **abstractions:** add pointer support and nil safety to query parameters and add RemoveRequestOptions ([#308](https://github.com/microsoft/kiota-abstractions-go/issues/308)) ([a69d22c](https://github.com/microsoft/kiota-abstractions-go/commit/a69d22ced3cb5a2f3a30343f90eb521888dd4b83))
+* **abstractions:** clear PathParametersAny in SetUri, support raw_url_key in PathParametersAny, and harden typed nil guards ([#311](https://github.com/microsoft/kiota-abstractions-go/issues/311)) ([5b9790e](https://github.com/microsoft/kiota-abstractions-go/commit/5b9790ebaffec774a21ebc4e45a11b97dadd43a9))
+* **headers:** validate addition in RequestHeaders.TryAdd and delegate AddAll ([#303](https://github.com/microsoft/kiota-abstractions-go/issues/303)) ([840be4e](https://github.com/microsoft/kiota-abstractions-go/commit/840be4ef2049766d97c07fab12b1b6b588e6cbc6))
+* **serialization, store:** invoke onAfterAction in ParseNodeProxyFactory and add nil safety guards ([#309](https://github.com/microsoft/kiota-abstractions-go/issues/309)) ([0871a32](https://github.com/microsoft/kiota-abstractions-go/commit/0871a32918abe9e4a595c2d1ea66dc6fed9668db))
+* **serialization:** add safe type assertions and nil guards to untyped node models ([#305](https://github.com/microsoft/kiota-abstractions-go/issues/305)) ([041c28b](https://github.com/microsoft/kiota-abstractions-go/commit/041c28b1898a677767853d327f2f7834066aaf1f))
+* **serialization:** use pointer receiver on ISODuration setters and normalize 12 months ([#306](https://github.com/microsoft/kiota-abstractions-go/issues/306)) ([d44fa7d](https://github.com/microsoft/kiota-abstractions-go/commit/d44fa7d86df87813e5fdef5ed15c365176f80842))
+
+## [1.12.0](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.4...v1.12.0) (2026-10-28)
+
+
+### Features
+
+* **headers:** add TryAdd to ResponseHeaders and add comprehensive tests for response headers and errors ([#301](https://github.com/microsoft/kiota-abstractions-go/issues/301)) ([6f450ec](https://github.com/microsoft/kiota-abstractions-go/commit/6f450ece9773ad7a4d18418880d23c58d51dee01))
+
+
+### Bug Fixes
+
+* **abstractions:** add nil guards to multipartBody and support case-insensitive media types in registries ([#299](https://github.com/microsoft/kiota-abstractions-go/issues/299)) ([e27abf7](https://github.com/microsoft/kiota-abstractions-go/commit/e27abf77c6f54cdec9a2e1db4cf6452dfe4814f2))
+* **abstractions:** add nil guards to RequestInformation and support direct values in SetContentFromScalar ([#298](https://github.com/microsoft/kiota-abstractions-go/issues/298)) ([eed598c](https://github.com/microsoft/kiota-abstractions-go/commit/eed598cb6e69c6c144e825ef25988de1506a8ba0))
+* **store, serialization:** add nil guards to InMemoryBackingStore, api_client_builder, and trim whitespace in ParseDateOnly ([#296](https://github.com/microsoft/kiota-abstractions-go/issues/296)) ([6c50f38](https://github.com/microsoft/kiota-abstractions-go/commit/6c50f38da78fe8769727b47127e4a7a70f184bcd))
+
+## [1.11.4](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.3...v1.11.4) (2026-10-21)
+
+
+### Bug Fixes
+
+* **abstractions:** add nil receiver guards to headers and fix multipart close error check ([#294](https://github.com/microsoft/kiota-abstractions-go/issues/294)) ([a8125d6](https://github.com/microsoft/kiota-abstractions-go/commit/a8125d62282c4cc55162481da54f601b83b38e30))
+* **auth, abstractions:** add nil receiver checks, host trimming, and request options safety ([#295](https://github.com/microsoft/kiota-abstractions-go/issues/295)) ([8c9bd9a](https://github.com/microsoft/kiota-abstractions-go/commit/8c9bd9aa995a0a50c7a1482185b599373c203ddf))
+* **headers:** add nil receiver checks and improve whitespace trimming and additional value handling ([#292](https://github.com/microsoft/kiota-abstractions-go/issues/292)) ([83e3471](https://github.com/microsoft/kiota-abstractions-go/commit/83e3471416a0a7eba7637cab36331173bf3a1f5e))
+
+## [1.11.3](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.2...v1.11.3) (2026-10-19)
+
+
+### Bug Fixes
+
+* track typed nil collections in backing store ([#289](https://github.com/microsoft/kiota-abstractions-go/issues/289)) ([3f8d682](https://github.com/microsoft/kiota-abstractions-go/commit/3f8d6820f5bd34574430a23062a0011b8285f5bf))
+
+## [1.11.2](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.1...v1.11.2) (2026-10-16)
+
+
+### Bug Fixes
+
+* preserve original serialization start callbacks ([#287](https://github.com/microsoft/kiota-abstractions-go/issues/287)) ([4c759ff](https://github.com/microsoft/kiota-abstractions-go/commit/4c759ff17b8c6e84eff0097ebd23d97b2868603e))
+
+## [1.11.1](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.0...v1.11.1) (2026-09-23)
+
+
+### Bug Fixes
+
+* Harden host comparison in AllowedHostsValidator ([#277](https://github.com/microsoft/kiota-abstractions-go/issues/277)) ([38675e4](https://github.com/microsoft/kiota-abstractions-go/commit/38675e4070cd50d25ed192d769f73e113a675322))
+
+## [1.11.0](https://github.com/microsoft/kiota-abstractions-go/compare/v1.10.1...v1.11.0) (2026-09-17)
+
+
+### Features
+
+* Add support for the HTTP QUERY verb (RFC 10008) ([#273](https://github.com/microsoft/kiota-abstractions-go/issues/273)) ([9a1d756](https://github.com/microsoft/kiota-abstractions-go/commit/9a1d756af48aa2ea2c978803b4425e40ab41c402))
+
 ## [1.10.1](https://github.com/microsoft/kiota-abstractions-go/compare/v1.10.0...v1.10.1) (2026-08-31)
 
 

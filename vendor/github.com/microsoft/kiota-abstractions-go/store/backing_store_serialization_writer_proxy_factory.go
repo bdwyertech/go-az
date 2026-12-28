@@ -1,6 +1,8 @@
 package store
 
 import (
+	"errors"
+
 	"github.com/microsoft/kiota-abstractions-go/serialization"
 )
 
@@ -10,15 +12,30 @@ type BackingStoreSerializationWriterProxyFactory struct {
 }
 
 func (b *BackingStoreSerializationWriterProxyFactory) GetValidContentType() (string, error) {
+	if b == nil || b.factory == nil {
+		return "", errors.New("factory is nil")
+	}
 	return b.factory.GetValidContentType()
 }
 
 func (b *BackingStoreSerializationWriterProxyFactory) GetSerializationWriter(contentType string) (serialization.SerializationWriter, error) {
+	if b == nil || b.factory == nil {
+		return nil, errors.New("factory is nil")
+	}
 	return b.factory.GetSerializationWriter(contentType)
 }
 
 // NewBackingStoreSerializationWriterProxyFactory Initializes a new instance of BackingStoreSerializationWriterProxyFactory
 func NewBackingStoreSerializationWriterProxyFactory(factory serialization.SerializationWriterFactory) *BackingStoreSerializationWriterProxyFactory {
+	if b, ok := factory.(*BackingStoreSerializationWriterProxyFactory); ok {
+		if b == nil {
+			return nil
+		}
+		return b
+	}
+	if factory == nil {
+		return nil
+	}
 	proxyFactory := serialization.NewSerializationWriterProxyFactory(factory, func(parsable serialization.Parsable) error {
 		if backedModel, ok := parsable.(BackedModel); ok && backedModel.GetBackingStore() != nil {
 			backedModel.GetBackingStore().SetReturnOnlyChangedValues(true)

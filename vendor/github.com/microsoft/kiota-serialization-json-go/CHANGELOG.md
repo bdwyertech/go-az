@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.7](https://github.com/microsoft/kiota-serialization-json-go/compare/v1.1.6...v1.1.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* preserve fractional seconds when serializing date-times ([f466ca6](https://github.com/microsoft/kiota-serialization-json-go/commit/f466ca6d438a3c5d44992e55120f24772e172704))
+* preserve fractional seconds when serializing date-times ([5481420](https://github.com/microsoft/kiota-serialization-json-go/commit/54814200933304c3ca9c580965d8c0edfb9e68f3))
+* preserve precision when reading int64 strings ([6059b9d](https://github.com/microsoft/kiota-serialization-json-go/commit/6059b9d1a04f21d5d3ccd0ebba953c2ca8bc67d5))
+* preserve precision when reading int64 strings ([4d437a6](https://github.com/microsoft/kiota-serialization-json-go/commit/4d437a663337836fde7a84401ae743d424fbd8ee))
+* return the first error from WriteAdditionalData ([bf806a4](https://github.com/microsoft/kiota-serialization-json-go/commit/bf806a4011707a1814c2ceccbad4fff02be69d4e))
+* return the first error from WriteAdditionalData ([c027f8f](https://github.com/microsoft/kiota-serialization-json-go/commit/c027f8fbdfbfe30781124b5b93aedce26b41d250))
+
+## [1.1.6](https://github.com/microsoft/kiota-serialization-json-go/compare/v1.1.5...v1.1.6) (2026-11-26)
+
+
+### Bug Fixes
+
+* escape JSON property names ([d427757](https://github.com/microsoft/kiota-serialization-json-go/commit/d427757d0e90f257889f55d6458562a8aec75df2))
+* escape JSON property names ([7ea13b8](https://github.com/microsoft/kiota-serialization-json-go/commit/7ea13b8a95ba5a84e2a5ebcadc1f8ec1fec0d809)), closes [#244](https://github.com/microsoft/kiota-serialization-json-go/issues/244)
+* read zone-less date-times with the offset of that date ([efc1767](https://github.com/microsoft/kiota-serialization-json-go/commit/efc1767711c086951ac8ac636e2b9dab752cb023))
+* read zone-less date-times with the offset of that date ([4ce943d](https://github.com/microsoft/kiota-serialization-json-go/commit/4ce943d60a4623d87b6197adafa7f78297d8246f))
+
+## [1.1.5](https://github.com/microsoft/kiota-serialization-json-go/compare/v1.1.4...v1.1.5) (2026-10-16)
+
+
+### Bug Fixes
+
+* preserve source strings when parsing timestamps ([c0223bd](https://github.com/microsoft/kiota-serialization-json-go/commit/c0223bd9d2f6f9f2cc1aa4c56666c29608506916))
+* preserve source strings when parsing timestamps ([b666c8b](https://github.com/microsoft/kiota-serialization-json-go/commit/b666c8be53aee6c8b5f9fc616df8aa33edda416a))
+
 ## [1.1.4](https://github.com/microsoft/kiota-serialization-json-go/compare/v1.1.3...v1.1.4) (2026-06-26)
 
 

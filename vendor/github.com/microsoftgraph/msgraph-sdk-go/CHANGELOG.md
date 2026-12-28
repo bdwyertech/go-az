@@ -2,6 +2,63 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.109.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.108.0...v1.109.0) (2026-12-15)
+
+
+### Features
+
+* update v1.0 generated models and request builders ([#1090](https://github.com/microsoftgraph/msgraph-sdk-go/issues/1090)) ([37a3b65](https://github.com/microsoftgraph/msgraph-sdk-go/commit/37a3b65f1ab8b36e6695c9fed78bfcad20c9184a))
+
+## [1.108.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.107.0...v1.108.0) (2026-12-02)
+
+
+### Features
+
+* **generation:** update request builders and models ([5f568c5](https://github.com/microsoftgraph/msgraph-sdk-go/commit/5f568c551cbf0dba2fa708adbbfe84a9e2bccda1))
+
+## [1.107.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.106.0...v1.107.0) (2026-11-20)
+
+
+### Features
+
+* **generation:** update request builders and models ([#1073](https://github.com/microsoftgraph/msgraph-sdk-go/issues/1073)) ([8f2aa47](https://github.com/microsoftgraph/msgraph-sdk-go/commit/8f2aa4770c7c663454d8e7d7e909493788a21f4b))
+
+## [1.106.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.105.0...v1.106.0) (2026-11-05)
+
+
+### Features
+
+* **generation:** update request builders and models ([b557bc7](https://github.com/microsoftgraph/msgraph-sdk-go/commit/b557bc781c74d5c276eccfce50eba91b562604a2))
+
+## [1.105.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.104.0...v1.105.0) (2026-10-22)
+
+
+### Features
+
+* **generation:** update request builders and models ([#1052](https://github.com/microsoftgraph/msgraph-sdk-go/issues/1052)) ([47bd1a1](https://github.com/microsoftgraph/msgraph-sdk-go/commit/47bd1a17efa0492fa105f90617b7d3f5595bdd43))
+
+## [1.104.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.103.0...v1.104.0) (2026-10-06)
+
+
+### Features
+
+* **generation:** update request builders and models ([e7aff23](https://github.com/microsoftgraph/msgraph-sdk-go/commit/e7aff23a29d9db05ee1a2e75efb0c5f712493036))
+
+## [1.103.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.102.0...v1.103.0) (2026-09-16)
+
+
+### Features
+
+* **generation:** update request builders and models ([cde2ccd](https://github.com/microsoftgraph/msgraph-sdk-go/commit/cde2ccdcfc07d67994edfedae6a74c382f3b28fd))
+
+## [1.102.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.101.0...v1.102.0) (2026-09-02)
+
+
+### Features
+
+* **generation:** update request builders and models ([51cf12f](https://github.com/microsoftgraph/msgraph-sdk-go/commit/51cf12f1d95428b8b2a4cc1a2737c40257109c87))
+* **generation:** update request builders and models ([4b157af](https://github.com/microsoftgraph/msgraph-sdk-go/commit/4b157af1723d6f043c9a5df7800b64502fb96fd9))
+
 ## [1.101.0](https://github.com/microsoftgraph/msgraph-sdk-go/compare/v1.100.0...v1.101.0) (2026-08-05)
 
 

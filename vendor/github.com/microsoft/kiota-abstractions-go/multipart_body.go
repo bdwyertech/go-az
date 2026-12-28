@@ -47,13 +47,16 @@ func stringReference(original string) *string {
 
 // AddOrReplacePart adds or replaces a part in the multipart body.
 func (m *multipartBody) AddOrReplacePart(name string, contentType string, content any) error {
+	if m == nil {
+		return errors.New("multipartBody is nil")
+	}
 	if name == "" {
 		return errors.New("name cannot be empty")
 	}
 	if contentType == "" {
 		return errors.New("contentType cannot be empty")
 	}
-	if content == nil {
+	if _, ok := content.([]byte); !ok && isNil(content) {
 		return errors.New("content cannot be nil")
 	}
 	normalizedName := normalizePartName(name)
@@ -68,6 +71,9 @@ func (m *multipartBody) AddOrReplacePart(name string, contentType string, conten
 
 // GetPartValue gets the value of a part in the multipart body.
 func (m *multipartBody) GetPartValue(name string) (any, error) {
+	if m == nil {
+		return nil, errors.New("multipartBody is nil")
+	}
 	if name == "" {
 		return nil, errors.New("name cannot be empty")
 	}
@@ -80,6 +86,9 @@ func (m *multipartBody) GetPartValue(name string) (any, error) {
 
 // RemovePart removes a part from the multipart body.
 func (m *multipartBody) RemovePart(name string) error {
+	if m == nil {
+		return errors.New("multipartBody is nil")
+	}
 	if name == "" {
 		return errors.New("name cannot be empty")
 	}
@@ -91,14 +100,17 @@ func (m *multipartBody) RemovePart(name string) error {
 
 // Serialize writes the objects properties to the current writer.
 func (m *multipartBody) Serialize(writer serialization.SerializationWriter) error {
+	if m == nil {
+		return errors.New("multipartBody is nil")
+	}
 	if writer == nil {
 		return errors.New("writer cannot be nil")
 	}
-	if m.requestAdapter == nil {
+	if isNil(m.requestAdapter) {
 		return errors.New("requestAdapter cannot be nil")
 	}
 	serializationWriterFactory := m.requestAdapter.GetSerializationWriterFactory()
-	if serializationWriterFactory == nil {
+	if isNil(serializationWriterFactory) {
 		return errors.New("serializationWriterFactory cannot be nil")
 	}
 	if len(m.parts) == 0 {
@@ -129,10 +141,10 @@ func (m *multipartBody) Serialize(writer serialization.SerializationWriter) erro
 		}
 		if parsable, ok := part.Content.(serialization.Parsable); ok {
 			partWriter, error := serializationWriterFactory.GetSerializationWriter(part.ContentType)
-			defer partWriter.Close()
 			if error != nil {
 				return error
 			}
+			defer partWriter.Close()
 			if error = partWriter.WriteObjectValue("", parsable); error != nil {
 				return error
 			}
@@ -144,7 +156,7 @@ func (m *multipartBody) Serialize(writer serialization.SerializationWriter) erro
 				return error
 			}
 		} else if str, ok := part.Content.(string); ok {
-			if error := writer.WriteStringValue("", stringReference(str)); error != nil {
+			if error := writer.WriteByteArrayValue("", []byte(str)); error != nil {
 				return error
 			}
 		} else if byteArray, ok := part.Content.([]byte); ok {
@@ -172,16 +184,25 @@ func (m *multipartBody) GetFieldDeserializers() map[string]func(serialization.Pa
 
 // GetRequestAdapter gets the request adapter to use for serialization.
 func (m *multipartBody) GetRequestAdapter() RequestAdapter {
+	if m == nil {
+		return nil
+	}
 	return m.requestAdapter
 }
 
 // SetRequestAdapter sets the request adapter to use for serialization.
 func (m *multipartBody) SetRequestAdapter(requestAdapter RequestAdapter) {
+	if m == nil {
+		return
+	}
 	m.requestAdapter = requestAdapter
 }
 
 // GetBoundary returns the boundary used in the multipart body.
 func (m *multipartBody) GetBoundary() string {
+	if m == nil {
+		return ""
+	}
 	return m.boundary
 }
 

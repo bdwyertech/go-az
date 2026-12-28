@@ -1,6 +1,7 @@
 package textserialization
 
 import (
+	"reflect"
 	"encoding/base64"
 	"errors"
 	"strconv"
@@ -14,6 +15,7 @@ import (
 
 var NoStructuredDataError = errors.New("text does not support structured data")
 var OnlyOneValue = errors.New("text serialization writer can only write one value")
+var NilWriterError = errors.New("writer cannot be nil")
 
 // TextSerializationWriter implements SerializationWriter for JSON.
 type TextSerializationWriter struct {
@@ -30,15 +32,16 @@ func NewTextSerializationWriter() *TextSerializationWriter {
 	}
 }
 func (w *TextSerializationWriter) writeStringValue(key string, value string) error {
+	if w == nil {
+		return NilWriterError
+	}
 	if key != "" {
 		return NoStructuredDataError
 	}
-	if value != "" {
-		if len(w.writer) > 0 {
-			return OnlyOneValue
-		}
-		w.writer = append(w.writer, value)
+	if len(w.writer) > 0 {
+		return OnlyOneValue
 	}
+	w.writer = append(w.writer, value)
 	return nil
 }
 
@@ -96,8 +99,7 @@ func (w *TextSerializationWriter) WriteInt64Value(key string, value *int64) erro
 // WriteFloat32Value writes a Float32 value to underlying the byte array.
 func (w *TextSerializationWriter) WriteFloat32Value(key string, value *float32) error {
 	if value != nil {
-		cast := float64(*value)
-		return w.WriteFloat64Value(key, &cast)
+		return w.writeStringValue(key, strconv.FormatFloat(float64(*value), 'f', -1, 32))
 	}
 	return nil
 }
@@ -113,7 +115,7 @@ func (w *TextSerializationWriter) WriteFloat64Value(key string, value *float64) 
 // WriteTimeValue writes a Time value to underlying the byte array.
 func (w *TextSerializationWriter) WriteTimeValue(key string, value *time.Time) error {
 	if value != nil {
-		return w.writeStringValue(key, (*value).String())
+		return w.writeStringValue(key, (*value).Format(time.RFC3339Nano))
 	}
 	return nil
 }
@@ -158,129 +160,277 @@ func (w *TextSerializationWriter) WriteByteArrayValue(key string, value []byte) 
 	return nil
 }
 
+func isNil(val any) bool {
+	if val == nil {
+		return true
+	}
+	v := reflect.ValueOf(val)
+	switch v.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.UnsafePointer, reflect.Interface, reflect.Slice:
+		return v.IsNil()
+	default:
+		return false
+	}
+}
+
 // WriteObjectValue writes a Parsable value to underlying the byte array.
 func (w *TextSerializationWriter) WriteObjectValue(key string, item absser.Parsable, additionalValuesToMerge ...absser.Parsable) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if isNil(item) {
+		allNil := true
+		for _, additional := range additionalValuesToMerge {
+			if !isNil(additional) {
+				allNil = false
+				break
+			}
+		}
+		if allNil {
+			return nil
+		}
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfObjectValues writes a collection of Parsable values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfObjectValues(key string, collection []absser.Parsable) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfStringValues writes a collection of String values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfStringValues(key string, collection []string) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfInt32Values writes a collection of Int32 values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfInt32Values(key string, collection []int32) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfInt64Values writes a collection of Int64 values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfInt64Values(key string, collection []int64) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfFloat32Values writes a collection of Float32 values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfFloat32Values(key string, collection []float32) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfFloat64Values writes a collection of Float64 values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfFloat64Values(key string, collection []float64) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfTimeValues writes a collection of Time values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfTimeValues(key string, collection []time.Time) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfISODurationValues writes a collection of ISODuration values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfISODurationValues(key string, collection []absser.ISODuration) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfTimeOnlyValues writes a collection of TimeOnly values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfTimeOnlyValues(key string, collection []absser.TimeOnly) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfDateOnlyValues writes a collection of DateOnly values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfDateOnlyValues(key string, collection []absser.DateOnly) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfUUIDValues writes a collection of UUID values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfUUIDValues(key string, collection []uuid.UUID) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfBoolValues writes a collection of Bool values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfBoolValues(key string, collection []bool) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfByteValues writes a collection of Byte values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfByteValues(key string, collection []byte) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // WriteCollectionOfInt8Values writes a collection of int8 values to underlying the byte array.
 func (w *TextSerializationWriter) WriteCollectionOfInt8Values(key string, collection []int8) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if collection == nil {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // GetSerializedContent returns the resulting byte array from the serialization writer.
 func (w *TextSerializationWriter) GetSerializedContent() ([]byte, error) {
+	if w == nil {
+		return nil, NilWriterError
+	}
 	resultStr := strings.Join(w.writer, "")
 	return []byte(resultStr), nil
 }
 
 // WriteAdditionalData writes additional data to underlying the byte array.
 func (w *TextSerializationWriter) WriteAdditionalData(value map[string]interface{}) error {
+	if w == nil {
+		return NilWriterError
+	}
 	return NoStructuredDataError
 }
 
 // WriteAnyValue an unknown value as a parameter.
 func (w *TextSerializationWriter) WriteAnyValue(key string, value interface{}) error {
+	if w == nil {
+		return NilWriterError
+	}
+	if isNil(value) {
+		return nil
+	}
 	return NoStructuredDataError
 }
 
 // Close clears the internal buffer.
 func (w *TextSerializationWriter) Close() error {
+	if w != nil {
+		w.writer = make([]string, 0)
+	}
 	return nil
 }
 
 func (w *TextSerializationWriter) WriteNullValue(key string) error {
+	if w == nil {
+		return NilWriterError
+	}
 	return NoStructuredDataError
 }
 
 func (w *TextSerializationWriter) GetOnBeforeSerialization() absser.ParsableAction {
+	if w == nil {
+		return nil
+	}
 	return w.onBeforeAssignFieldValues
 }
 
 func (w *TextSerializationWriter) SetOnBeforeSerialization(action absser.ParsableAction) error {
+	if w == nil {
+		return NilWriterError
+	}
 	w.onBeforeAssignFieldValues = action
 	return nil
 }
 
 func (w *TextSerializationWriter) GetOnAfterObjectSerialization() absser.ParsableAction {
+	if w == nil {
+		return nil
+	}
 	return w.onAfterAssignFieldValues
 }
 
 func (w *TextSerializationWriter) SetOnAfterObjectSerialization(action absser.ParsableAction) error {
+	if w == nil {
+		return NilWriterError
+	}
 	w.onAfterAssignFieldValues = action
 	return nil
 }
 
 func (w *TextSerializationWriter) GetOnStartObjectSerialization() absser.ParsableWriter {
+	if w == nil {
+		return nil
+	}
 	return w.onStartObjectSerialization
 }
 
 func (w *TextSerializationWriter) SetOnStartObjectSerialization(writer absser.ParsableWriter) error {
+	if w == nil {
+		return NilWriterError
+	}
 	w.onStartObjectSerialization = writer
 	return nil
 }

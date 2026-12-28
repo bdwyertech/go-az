@@ -20,13 +20,16 @@ type RedirectHandler struct {
 	options RedirectHandlerOptions
 }
 
+// DefaultShouldRedirect is the default redirection evaluation function that always allows redirects.
+var DefaultShouldRedirect = func(req *nethttp.Request, res *nethttp.Response) bool {
+	return true
+}
+
 // NewRedirectHandler creates a new redirect handler with the default options.
 func NewRedirectHandler() *RedirectHandler {
 	return NewRedirectHandlerWithOptions(RedirectHandlerOptions{
-		MaxRedirects: defaultMaxRedirects,
-		ShouldRedirect: func(req *nethttp.Request, res *nethttp.Response) bool {
-			return true
-		},
+		MaxRedirects:          defaultMaxRedirects,
+		ShouldRedirect:        DefaultShouldRedirect,
 		ScrubSensitiveHeaders: DefaultScrubSensitiveHeaders,
 	})
 }
@@ -35,6 +38,9 @@ func NewRedirectHandler() *RedirectHandler {
 func NewRedirectHandlerWithOptions(options RedirectHandlerOptions) *RedirectHandler {
 	if options.ScrubSensitiveHeaders == nil {
 		options.ScrubSensitiveHeaders = DefaultScrubSensitiveHeaders
+	}
+	if options.ShouldRedirect == nil {
+		options.ShouldRedirect = DefaultShouldRedirect
 	}
 	return &RedirectHandler{options: options}
 }
@@ -101,6 +107,9 @@ func (options *RedirectHandlerOptions) GetKey() abs.RequestOptionKey {
 
 // GetShouldRedirect returns the redirection evaluation function.
 func (options *RedirectHandlerOptions) GetShouldRedirect() func(req *nethttp.Request, res *nethttp.Response) bool {
+	if options == nil || options.ShouldRedirect == nil {
+		return DefaultShouldRedirect
+	}
 	return options.ShouldRedirect
 }
 
@@ -132,14 +141,19 @@ const temporaryRedirect = 307
 const permanentRedirect = 308
 const locationHeader = "Location"
 
+var errRedirectBodyNotReplayable = errors.New("redirect request body cannot be replayed")
+
 // Intercept implements the interface and evaluates whether to follow a redirect response.
 func (middleware RedirectHandler) Intercept(pipeline Pipeline, middlewareIndex int, req *nethttp.Request) (*nethttp.Response, error) {
+	if req == nil {
+		return nil, errors.New("req cannot be nil")
+	}
 	obsOptions := GetObservabilityOptionsFromRequest(req)
 	ctx := req.Context()
-	var span trace.Span
 	var observabilityName string
 	if obsOptions != nil {
 		observabilityName = obsOptions.GetTracerInstrumentationName()
+		var span trace.Span
 		ctx, span = otel.GetTracerProvider().Tracer(observabilityName).Start(ctx, "RedirectHandler_Intercept")
 		span.SetAttributes(attribute.Bool("com.microsoft.kiota.handler.redirect.enable", true))
 		defer span.End()
@@ -150,7 +164,7 @@ func (middleware RedirectHandler) Intercept(pipeline Pipeline, middlewareIndex i
 		return response, err
 	}
 	reqOption, ok := req.Context().Value(redirectKeyValue).(redirectHandlerOptionsInt)
-	if !ok {
+	if !ok || isNilInterface(reqOption) {
 		reqOption = &middleware.options
 	}
 	return middleware.redirectRequest(ctx, pipeline, middlewareIndex, reqOption, req, response, 0, observabilityName)
@@ -164,15 +178,29 @@ func (middleware RedirectHandler) redirectRequest(ctx context.Context, pipeline 
 		redirectCount++
 		redirectRequest, err := middleware.getRedirectRequest(req, response)
 		if err != nil {
+			if errors.Is(err, errRedirectBodyNotReplayable) {
+				return response, nil
+			}
+			if observabilityName != "" {
+				span := trace.SpanFromContext(ctx)
+				if span != nil {
+					span.RecordError(err)
+				}
+			}
 			return response, err
 		}
+		if response != nil && response.Body != nil {
+			_ = response.Body.Close()
+		}
 		if observabilityName != "" {
-			ctx, span := otel.GetTracerProvider().Tracer(observabilityName).Start(ctx, "RedirectHandler_Intercept - redirect "+fmt.Sprint(redirectCount))
+			var span trace.Span
+			var redirectCtx context.Context
+			redirectCtx, span = otel.GetTracerProvider().Tracer(observabilityName).Start(ctx, "RedirectHandler_Intercept - redirect "+fmt.Sprint(redirectCount))
 			span.SetAttributes(attribute.Int("com.microsoft.kiota.handler.redirect.count", redirectCount),
 				httpResponseStatusCodeAttribute.Int(response.StatusCode),
 			)
 			defer span.End()
-			redirectRequest = redirectRequest.WithContext(ctx)
+			redirectRequest = redirectRequest.WithContext(redirectCtx)
 		}
 
 		result, err := pipeline.Next(redirectRequest, middlewareIndex)
@@ -201,30 +229,82 @@ func (middleware RedirectHandler) getRedirectRequest(request *nethttp.Request, r
 		return nil, errors.New("request or response is nil")
 	}
 	locationHeaderValue := response.Header.Get(locationHeader)
-	if locationHeaderValue[0] == '/' {
-		locationHeaderValue = request.URL.Scheme + "://" + request.URL.Host + locationHeaderValue
+	if locationHeaderValue == "" {
+		return nil, errors.New("missing location header for redirect")
 	}
-	result := request.Clone(request.Context())
 	targetUrl, err := url.Parse(locationHeaderValue)
 	if err != nil {
 		return nil, err
 	}
+	if !targetUrl.IsAbs() {
+		if request.URL == nil {
+			return nil, errors.New("request URL is nil")
+		}
+		targetUrl = request.URL.ResolveReference(targetUrl)
+	}
+	result := request.Clone(request.Context())
 	result.URL = targetUrl
 	if result.Host != targetUrl.Host {
 		result.Host = targetUrl.Host
 	}
 
+	redirectMethod, includeBody := getRedirectMethodAndBody(request.Method, response.StatusCode)
+	result.Method = redirectMethod
+	if includeBody {
+		if request.Body != nil && request.Body != nethttp.NoBody {
+			if request.GetBody == nil {
+				return nil, errRedirectBodyNotReplayable
+			}
+			result.Body, err = request.GetBody()
+			if err != nil {
+				return nil, err
+			}
+		}
+	} else if request.Body != nil && request.Body != nethttp.NoBody || redirectMethod != request.Method {
+		dropRedirectRequestBody(result)
+	}
+
 	// Scrub sensitive headers before following the redirect
 	scrubber := middleware.options.GetScrubSensitiveHeaders()
+	if request != nil && request.Context() != nil {
+		if reqOption, ok := request.Context().Value(redirectKeyValue).(redirectHandlerOptionsInt); ok && !isNilInterface(reqOption) && reqOption.GetScrubSensitiveHeaders() != nil {
+			scrubber = reqOption.GetScrubSensitiveHeaders()
+		}
+	}
 	if scrubber != nil {
 		scrubber(result, request.URL)
 	}
 
-	if response.StatusCode == seeOther {
-		result.Method = nethttp.MethodGet
-		result.Header.Del("Content-Type")
-		result.Header.Del("Content-Length")
-		result.Body = nil
-	}
 	return result, nil
+}
+
+func getRedirectMethodAndBody(method string, statusCode int) (string, bool) {
+	switch statusCode {
+	case movedPermanently, found, seeOther:
+		if method != nethttp.MethodGet && method != nethttp.MethodHead {
+			return nethttp.MethodGet, false
+		}
+		return method, false
+	case temporaryRedirect, permanentRedirect:
+		return method, true
+	default:
+		return method, true
+	}
+}
+
+func dropRedirectRequestBody(request *nethttp.Request) {
+	request.Body = nil
+	request.GetBody = nil
+	request.ContentLength = 0
+	request.TransferEncoding = nil
+	request.Trailer = nil
+	for _, header := range []string{
+		"Content-Length",
+		"Transfer-Encoding",
+		"Content-Type",
+		"Content-Encoding",
+		"Content-Language",
+	} {
+		request.Header.Del(header)
+	}
 }
